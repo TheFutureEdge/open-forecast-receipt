@@ -55,7 +55,7 @@
     "react-dom": "19.2.8",
     "server-only": "^0.0.1",
     "tailwindcss": "^4.1.18",
-    "viem": "2.55.11"
+    "viem": "2.58.14"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",

@@ -1,4 +1,6 @@
-# Forecast Library publication operating guide
+# Historical Forecast Library publication operating guide
+
+> Retired on December 17, 2026. This guide documents earlier releases. Do not publish to the standalone Library, restore its public rules or generate task lookups for new releases. The iPulse AI asset audit pages preserve the original showcase receipts.
 
 The cross-repository numbered continuation after prediction generation, parsing,
 QA, rankings and F2 public release is

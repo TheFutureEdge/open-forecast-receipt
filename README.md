@@ -4,62 +4,13 @@
 
 Open Forecast Receipt (OFR) is an open standard and verification toolkit for portable, tamper-evident forecast records. The first reference profile covers individual AI-generated market forecasts from iPulse AI and a compact Ethereum Attestation Service projection for Base.
 
-**Publishing and operations:** use the root [Publication Operating Guide](PUBLICATION_GUIDE.md) for the complete repeatable Library + Base + iPulse workflow.
+## Standalone Library retirement
 
-## Current phase: Firestore-backed iPulse AI public Library
+Use the [PepsiCo audit](https://ipulseai.com/stocks/pepsico-pep/audit/forecast-receipts) to check a public example. Each of nine showcase assets has one audit page. Links scroll to an original forecast within that page. The timestamp on an attestation records when the digest was anchored. It does not certify the prediction date or accuracy.
 
-The project now operates as a Firestore-backed, openly browsable Library of the complete public iPulse AI Batch 6 cohort: 376 governed forecast subjects and 4,511 individual forecast receipts. Batch 6 is the historical starting boundary; no earlier iPulse AI predictions are stored. Outside public-submission requests are reviewed manually through `support@ipulseai.com`; there are no customer accounts, payments, private storage, or automated public uploads.
+This repository retains the standard, verification toolkit and reviewed fixtures. The standalone service no longer publishes a catalog or JSON API. Its routing layer redirects exact showcase bookmarks and the versioned schema. Other requests receive HTTP 410. Robots can read those responses. Direct database reads are closed.
 
-The dedicated SSR staging environment is live at
-[`https://ofl-staging--oflapp-staging.us-central1.hosted.app`](https://ofl-staging--oflapp-staging.us-central1.hosted.app) on project
-`oflapp-staging` with Firestore Standard in `us-central1`. On 2026-09-08,
-`oflapp-prod` was upgraded to Blaze and received the production App Hosting
-application, complete Batch 6, rules, catalogs and resolvers. Its 60 pilot
-receipts were preserved unchanged. The canonical production domain is
-[`forecastlibrary.com`](https://forecastlibrary.com).
-Neither environment is shared with an iPulse/PAPP Firebase project.
-See `docs/FORECAST_LIBRARY_LAUNCH_AUDIT_2026-09-08.md` for current
-evidence and `docs/FORECAST_LIBRARY_FIRESTORE_STRUCTURE.md` for the storage map.
-
-The application now uses the Next.js 16 App Router on Node.js 22 or newer.
-Initial public page content is server-rendered from its environment's Firestore through
-the focused Google Cloud Firestore client and Application Default Credentials.
-Public directories and ledgers use bounded materialized catalogs; full receipts
-are fetched only by digest. The browser SDK is limited to point reads and
-two-part ledger pagination. Put the public
-Firebase Web configuration in `.env.staging.local`, authenticate ADC locally,
-then run:
-
-```bash
-npm run dev -- --hostname 127.0.0.1 --port 4178
-```
-
-Open `http://127.0.0.1:4178/entities` or the fast integrity test at
-`http://127.0.0.1:4178/integrity-test`.
-
-The staging Firestore Library contains 4,511 public Batch 6 receipts across 376
-active forecast subjects. Each listed-security ledger reads its newest two
-bounded catalog parts, while individual receipt pages point-read the relevant
-sealed receipt and compact projection. The JSON files in `src/data/fixtures/`
-are test/import inputs, not runtime storage.
-
-- One individual forecast is one OFR JSON document.
-- One individual forecast is one EAS attestation UID.
-- The 12 receipts for one asset may travel in one EAS `multiAttest` transaction without becoming one batch entity.
-- Batch 6 receipts are retrospective. Issued proofs identify their actual network; Base mainnet and Base Sepolia testnet are never interchangeable.
-- iPulse AI ingestion starts at Batch 6. Pre-Batch-6 predictions are intentionally excluded; only Batch 6 and later public publications are eligible for OFL.
-- Future eligible receipts are intended to be issued asynchronously after iPulse AI's immutable public publication gate.
-
-The current Showcase issuance plan includes all 60 original Batch 6 receipts
-for PepsiCo, NVIDIA, Alphabet, Bitcoin, and SPY: all 12 advisor forecasts per
-asset in one `multiAttest` transaction, for five asset submissions and 60
-independent EAS UIDs. Selection does not depend on forecast outcomes. See the
-[Publication Operating Guide](PUBLICATION_GUIDE.md).
-
-As of 12 September 2026, the plans are unsigned and no proofs are issued.
-Network selection and wallet signing remain outstanding. The older six-receipt
-Sepolia fixtures and runbook are historical demonstration inputs, not the
-current full-cohort issuance plan.
+Keep the historical publication instructions for reproducibility. Do not run the former publisher or repopulate the retired registry as part of a normal release.
 
 ## Project layout
 
@@ -95,7 +46,7 @@ Native project, and then rechecked by Native Builder and QA.
 - Open Forecast Registry product direction: `docs/OPEN_FORECAST_REGISTRY_PRODUCT_DIRECTION.md`
 - Open Forecast Receipt v0.2 requirements: `docs/OPEN_FORECAST_RECEIPT_V0_2_REQUIREMENTS.md`
 - Active low-cost showcase architecture: `docs/IPULSE_SHOWCASE_ARCHITECTURE_V0_1.md`
-- Current 60-receipt execution plan: `docs/BATCH6_SHOWCASE_PROOF_EXECUTION.md`
+- Historical 60-receipt execution plan: `docs/BATCH6_SHOWCASE_PROOF_EXECUTION.md`
 - Complete Firestore Library architecture: `docs/OPEN_FORECAST_LIBRARY_ARCHITECTURE_V0_1.md`
 - Controlled internal publication bundle: `docs/OFL_PUBLICATION_BUNDLE_V0_1.md`
 - Six-receipt Base Sepolia runbook: `docs/BASE_SEPOLIA_SHOWCASE_RUNBOOK.md`

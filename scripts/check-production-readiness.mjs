@@ -57,13 +57,10 @@ check(stagingHosting.includes("value: staging") && stagingHosting.includes("ofl-
 
 check(siteOrigin.includes('CANONICAL_PRODUCTION_ORIGIN = "https://forecastlibrary.com"'), "Canonical production origin is frozen");
 check(siteOrigin.includes("Production requires NEXT_PUBLIC_SITE_ORIGIN"), "Production origin fails closed");
-check(proxy.includes("NextResponse.redirect(destination, 308)"), "Non-canonical production hosts redirect permanently");
-check(!proxy.includes("robots.txt|sitemap.xml"), "Robots and sitemap pass through environment controls");
+check(proxy.includes("NextResponse.redirect(destination, 308)") && proxy.includes("Object.hasOwn(matches, path)"), "Only exact approved historical destinations redirect");
+check(proxy.includes("status: 410") && proxy.includes("noindex, noarchive"), "Unmatched routes are gone and excluded from search");
 
-check(rules.includes("match /{document=**}") && rules.includes("allow read, write: if false"), "Firestore has a default deny rule");
-check(/match \/public_forecasts\/\{documentId\}[\s\S]*?allow list: if false;/.test(rules), "Raw forecast listing is denied to browsers");
-check(/match \/public_receipts\/\{documentId\}[\s\S]*?allow get: if true;[\s\S]*?allow list: if false;/.test(rules), "Receipts are point-read only");
-check(rules.includes("request.query.limit <= 2"), "Browser ledger pagination is bounded to two catalog parts");
+check(rules.includes("match /{document=**}") && rules.includes("allow read, write: if false") && !/allow [^;]+: if (?!false;)/.test(rules), "No public database access remains");
 
 check(!/collection\(["']public_receipts["']\)\.get\(\)/.test(materializer), "Catalog materializer never lists full receipts");
 check(materializer.includes("MAX_PUBLIC_CATALOG_BYTES = 650 * 1024"), "Catalogs retain headroom below 700 KiB");
@@ -73,10 +70,10 @@ check(materializer.includes('collectionName: "public_entity_forecast_ledgers"'),
 check(materializer.includes('tx.get(db.collection("public_forecast_revisions"))') && !materializer.includes('collectionName: "public_forecast_resolvers"'), "Catalog rebuilds read immutable revisions without rewriting permanent resolvers");
 check(materializer.includes('collectionName: "public_sitemap_catalogs"'), "Bounded sitemap catalogs are materialized");
 
-check(sitemap.includes('dynamic = "force-dynamic"') && sitemap.includes("listPublicSitemapEntriesServer"), "Sitemap is SSR from bounded catalogs");
-check(routes.includes("parsePublicForecastPath") && routes.includes("!permanentId && pathname !== canonicalPath") && !routes.includes("permanentRedirect(canonicalPath)"), "Published forecast paths resolve directly against frozen canonical paths");
-check(routes.includes('pathname === "/integrity-test"'), "Canonical integrity-test route exists");
-check(!routes.includes('pathname === "/showcase"'), "No showcase product route remains");
+check(sitemap.includes("return [];") && !sitemap.includes("listPublicSitemapEntriesServer"), "Legacy catalogs stay out of sitemaps");
+check(routes.includes("notFound()") && !routes.includes("repository"), "No fallback legacy catalog reads");
+check((await text("app/api/v1/receipts/[digest]/route.ts")).includes("status: 410"), "Retired receipt API is closed");
+check(!(await text("app/robots.ts")).includes("sitemap:"), "Robots has no obsolete sitemap entry");
 check(urlGovernance.includes("https://forecastlibrary.com") && urlGovernance.includes("Forecast Library URL and Domain Governance v1"), "Domain and URL governance is documented");
 
 console.log(JSON.stringify({
